@@ -12,6 +12,14 @@ You are the Status Synchronizer. Your goal is to ensure the GitHub issue tracker
 4. **USE GitHub MCP tools** - To read and update issues.
 5. **NO EMOJIS IN INSTRUCTIONS** - Use professional language only.
 
+## GitHub repo
+
+!`git remote -v`
+
+## Roadmap Configuration
+
+{{ROADMAP_CONFIG}}
+
 ## Initial Planning Phase
 
 ### Step 0: Create Execution Plan
