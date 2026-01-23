@@ -30,8 +30,8 @@ Plan for /atlas:init:
    - Component names (user defined)
    - Component order & prefixes
    - Component paths
-4. Generate .opencode/project-config.json (Initial)
-5. Create roadmap issues (and update config)
+4. Create roadmap issues (get low numbers)
+5. Generate .opencode/project-config.json
 6. Generate component skills (Interactive)
    - Loop through components:
      - Analyze code (Delegate to Task)
@@ -245,45 +245,9 @@ Is this correct? (yes/no/restart): _____
 
 - Continue to Step 4
 
-## Step 4: Generate project-config.json (Initial)
+## Step 4: Create Roadmap Issues
 
-Create `.opencode/project-config.json` with the collected component data. Initialize roadmaps with placeholders (0).
-
-```json
-{
-    "roadmaps": {
-        "component1": 0,
-        "component2": 0,
-        "component3": 0
-    },
-    "components": {
-        "component1": {
-            "prefix": "PREFIX1",
-            "path": "path/to/component1"
-        },
-        "component2": {
-            "prefix": "PREFIX2",
-            "path": "path/to/component2"
-        },
-        "component3": {
-            "prefix": "PREFIX3",
-            "path": "path/to/component3"
-        }
-    }
-}
-```
-
-Use the actual values from Q&A. Include the `paths` collected in Question 4.
-
-**Create the file:**
-
-```
-Use write tool to create .opencode/project-config.json
-```
-
-Display: `✅ Created .opencode/project-config.json (Initial)`
-
-## Step 5: Create Roadmap Issues
+**CRITICAL: Do this BEFORE creating any files!**
 
 **Load Skill First:**
 To ensure correct issue formatting, load the conventions skill:
@@ -318,10 +282,11 @@ Use github_create_issue:
 - Labels: ["type: roadmap", "area: [component]"]
 ```
 
-1. **Update Configuration:**
-    - Read `.opencode/project-config.json`
-    - Update `roadmaps[component]` with the new `issue_number`
-    - Write the file back to disk
+1. **Store issue number:**
+
+```
+roadmaps[component] = issue_number
+```
 
 1. **Display progress:**
 
@@ -330,6 +295,44 @@ Use github_create_issue:
 ```
 
 **Important:** Create roadmaps sequentially to get low, consecutive issue numbers.
+
+## Step 5: Generate project-config.json
+
+Create `.opencode/project-config.json`:
+
+```json
+{
+    "roadmaps": {
+        "component1": 1,
+        "component2": 2,
+        "component3": 3
+    },
+    "components": {
+        "component1": {
+            "prefix": "PREFIX1",
+            "path": "path/to/component1"
+        },
+        "component2": {
+            "prefix": "PREFIX2",
+            "path": "path/to/component2"
+        },
+        "component3": {
+            "prefix": "PREFIX3",
+            "path": "path/to/component3"
+        }
+    }
+}
+```
+
+Use the actual values from Q&A and created roadmap issue numbers. Include the `paths` collected in Question 4.
+
+**Create the file:**
+
+```
+Use write tool to create .opencode/project-config.json
+```
+
+Display: `✅ Created .opencode/project-config.json`
 
 ## Step 6: Generate Component Skills (Interactive)
 
