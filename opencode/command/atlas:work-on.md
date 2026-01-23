@@ -283,5 +283,4 @@ If any GitHub API call fails:
 - **Always use ONLY issue numbers when referencing issues**
 
 ultrawork
-
 <!-- ATLAS_PLUGIN_SIG -->

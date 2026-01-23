@@ -218,5 +218,4 @@ Show brief updates:
 - **Always use ONLY issue numbers in checklists and roadmaps**
 
 ultrawork
-
 <!-- ATLAS_PLUGIN_SIG -->

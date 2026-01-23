@@ -99,4 +99,5 @@ Sync Progress Report
 - This command ACTIVELY updates issue bodies.
 - It relies on code evidence to mark tasks as complete.
 - It provides a unified view of project progress.
-  <!-- ATLAS_PLUGIN_SIG -->
+
+<!-- ATLAS_PLUGIN_SIG -->

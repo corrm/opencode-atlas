@@ -294,7 +294,7 @@ Created roadmap for [component]: #[issue_number]
 
 **Important:** Create roadmaps sequentially to get low, consecutive issue numbers.
 
-## Step 5: Generate project-config.json
+## Step 5: Generate atlas-config.json
 
 Create `.opencode/atlas-config.json`:
 

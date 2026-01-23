@@ -121,7 +121,7 @@ export const AtlasPlugin: Plugin = async ({ directory, worktree, client }) => {
                         body: {
                             service: "atlas",
                             level: "error",
-                            message: `Failed to load project-config.json: ${err}`,
+                            message: `Failed to load atlas-config.json: ${err}`,
                         },
                     });
 
@@ -135,7 +135,7 @@ export const AtlasPlugin: Plugin = async ({ directory, worktree, client }) => {
                         body: {
                             service: "atlas",
                             level: "error",
-                            message: "Invalid project-config.json: missing roadmaps or components",
+                            message: "Invalid atlas-config.json: missing roadmaps or components",
                         },
                     });
                     return;
@@ -202,7 +202,7 @@ export const AtlasPlugin: Plugin = async ({ directory, worktree, client }) => {
                             body: {
                                 service: "atlas",
                                 level: "error",
-                                message: "atlas config(project-config.json) are not loaded.",
+                                message: "atlas config(atlas-config.json) are not loaded.",
                             },
                         });
                         return;

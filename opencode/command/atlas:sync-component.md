@@ -208,7 +208,7 @@ Next Steps:
 
 ## Notes
 
-- Ensure `project-config.json` is loaded first.
+- Ensure `atlas-config.json` is loaded first.
 - If config is missing, abort with error.
 - Paths are critical for accurate analysis.
-  <!-- ATLAS_PLUGIN_SIG -->
+<!-- ATLAS_PLUGIN_SIG -->
