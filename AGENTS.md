@@ -2,64 +2,87 @@
 
 ## Build & Test Commands
 
-- **Build**: `mise run build` or `bun build ./src/index.ts --outdir dist --target bun`
-- **Test**: `mise run test` or `bun test`
-- **Single Test**: `bun test BackgroundTask.test.ts` (use file glob pattern)
+- **Build**: `bun run build` (bundles `./src/index.ts` to `./dist`)
+- **Test**: `bun run test` (runs all tests via Vitest)
+- **Single Test**: `bun test src/atlas-workflow.test.ts` (runs specific test file)
 - **Watch Mode**: `bun test --watch`
-- **Lint**: `mise run lint` (eslint)
-- **Fix Lint**: `mise run lint:fix` (eslint --fix)
-- **Format**: `mise run format` (prettier)
+- **Lint**: `bun run lint` (runs ESLint)
+- **Fix Lint**: `bunx eslint src --fix`
+- **Format**: `bun run format` (runs Prettier)
 
 ## Code Style Guidelines
 
 ### Imports & Module System
 
-- Use ES6 `import`/`export` syntax (module: "ESNext", type: "module")
-- Group imports: external libraries first, then internal modules
-- Use explicit file extensions (`.ts`) for internal imports
+- **Syntax**: Use ES6 `import`/`export` (module: "ESNext", type: "module").
+- **Extensions**: ALWAYS use explicit file extensions (`.ts`) for internal imports (e.g., `import { Foo } from "./foo.ts"`).
+- **Grouping**: Group imports: external libraries first, then internal modules.
 
 ### Formatting (Prettier)
 
-- **Single quotes** (`singleQuote: true`)
-- **Line width**: 100 characters
-- **Tab width**: 2 spaces
-- **Trailing commas**: ES5 (no trailing commas in function parameters)
-- **Semicolons**: enabled
+- **Quotes**: Double quotes (`"`) preferred (`singleQuote: false`).
+- **Indentation**: 4 spaces (`tabWidth: 4`).
+- **Line Width**: 100 characters.
+- **Trailing Commas**: ES5 (objects, arrays, etc.).
+- **Semicolons**: Enabled (`semi: true`).
+- **Arrow Parens**: Always (`(x) => x`).
 
 ### TypeScript & Naming
 
-- **NeverNesters**: avoid deeply nested structures. Always exit early.
-- **Strict mode**: enforced (`"strict": true`)
-- **Classes**: PascalCase (e.g., `BackgroundTask`, `BackgroundTaskManager`)
-- **Methods/properties**: camelCase
-- **Status strings**: use union types (e.g., `'pending' | 'running' | 'completed' | 'failed' | 'cancelled'`)
-- **Explicit types**: prefer explicit type annotations over inference
-- **Return types**: optional (not required but recommended for public methods)
+- **Strict Mode**: Enforced (`"strict": true` in `tsconfig.json`).
+- **Classes**: PascalCase (e.g., `AtlasWorkflowPlugin`).
+- **Variables/Functions**: camelCase.
+- **Interfaces**: PascalCase.
+- **Explicit Types**: Prefer explicit type annotations, but `explicit-function-return-type` is off.
+- **No Any**: Avoid `any` type (`@typescript-eslint/no-explicit-any`: warn). Use unknown or specific types.
 
 ### Error Handling
 
-- Check error type before accessing error properties: `error instanceof Error ? error.toString() : String(error)`
-- Log errors with `[ERROR]` prefix for consistency
-- Always provide error context when recording output
+- **Typed Errors**: Check error types before accessing properties.
+    ```typescript
+    try {
+        // ...
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        // ...
+    }
+    ```
+- **Logging**: Use `client.app.log` instead of `console.log` (`no-console` is error).
+    ```typescript
+    await client.app.log({
+        body: {
+            service: "atlas-workflow",
+            level: "info", // "debug" | "info" | "warn" | "error"
+            message: "Something happened",
+        },
+    });
+    ```
 
 ### Linting Rules
 
-- `@typescript-eslint/no-explicit-any`: warn (avoid `any` type)
-- `no-console`: error (minimize console logs)
-- `prettier/prettier`: error (formatting violations are errors)
+- **Prettier**: formatting violations are errors.
+- **Console**: `console.log` is forbidden; use the client logger.
+- **Unused Vars**: Standard ESLint recommended rules apply.
 
 ## Testing
 
-- Framework: **vitest** with `describe` & `it` blocks
-- Style: Descriptive nested test cases with clear expectations
-- Assertion library: `expect()` (vitest)
-
-## Memory
-
-- Store temporary data in `.memory/` directory (gitignored)
+- **Framework**: Vitest.
+- **Style**: BDD style with `describe` and `it`.
+- **Assertions**: `expect()` (Vitest built-in).
+- **Mocking**: Use Vitest mocking capabilities if needed.
 
 ## Project Context
 
-- **Type**: ES Module package for Bun modules
-- **Target**: Bun runtime, ES2021+
-- **Purpose**: General-purpose Bun module development
+- **Type**: OpenCode Plugin (Bun module).
+- **Target**: Bun runtime.
+- **Architecture**:
+    - `src/index.ts`: Entry point.
+    - `src/atlas.ts`: Main plugin logic.
+    - `opencode/command/`: Command definitions (Markdown).
+
+## Development Workflow
+
+1.  **Refactor/Change**: Modify code in `src/`.
+2.  **Verify**: Run `bun run lint` and `bun run test`.
+3.  **Build**: Run `bun run build` to update `dist/`.
+4.  **Test Plugin**: Use `opencode plugin add .` locally to test changes in the TUI.

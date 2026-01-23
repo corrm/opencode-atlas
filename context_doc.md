@@ -1,0 +1,290 @@
+# OpenCode Atlas - Complete Context Document
+
+**Project Name:** OpenCode Atlas
+**Package:** `opencode-atlas`
+**Tagline:** "Navigate any codebase"
+**Version:** 2.1 (Generic & Config-Driven)
+**Last Updated:** January 2026
+
+---
+
+## Project Overview
+
+OpenCode Atlas is an intelligent GitHub workflow plugin for OpenCode that provides hierarchical issue tracking, AI-powered codebase analysis, and smart multi-component workflows. Like an atlas maps the world, OpenCode Atlas maps your complex codebase into clear, manageable structures.
+
+### What It Does
+
+- **🎯 Hierarchical Issue Tracking:** Three-level system (Roadmaps → Meta-issues → Sub-issues)
+- **🤖 AI-Powered Skill Generation:** Automatically analyzes codebases and generates comprehensive documentation with real code examples
+- **🔄 Smart Dependency Detection:** Detects missing cross-component dependencies and offers to create them
+- **📦 Multi-Component Orchestration:** Manages workflows across multiple interconnected components
+- **🌍 Universal & Generic:** Works with any project type, any tech stack, any number of components
+- **⚡ Zero Manual Documentation:** AI does it all - from architecture to coding patterns
+
+### Target Users
+
+- Developers managing multi-component projects (web apps, games, microservices, etc.)
+- Teams who want structured issue tracking without manual documentation
+- Projects with 2-20+ interconnected components
+- Anyone who values organization but hates busywork
+- Developers transitioning to AI-first workflows
+
+---
+
+## Architecture
+
+### Core Philosophy
+
+**AI-Powered, Not Manual:**
+
+- AI analyzes codebases and generates documentation automatically
+- AI detects patterns, conventions, and dependencies
+- AI extracts real code examples from actual files
+- Users configure, AI executes
+
+**Generic, Not Hardcoded:**
+
+- No assumptions about project type
+- No hardcoded component names (server, client, etc.)
+- Adapts to any tech stack
+- Placeholder-based system for dynamic content (`{{ROADMAP_LIST}}`, `{{PREFIX_LIST}}`, etc.)
+
+**Structured, Not Scattered:**
+
+- Clear hierarchy: Roadmaps → Meta-issues → Sub-issues
+- Enforced completion order
+- Dependency tracking built-in
+
+### Repository Structure
+
+```
+opencode-atlas/
+├── dist/                          # Compiled plugin code
+├── src/
+│   ├── index.ts                   # Entry point
+│   └── github-workflow.ts         # Main plugin logic
+├── opencode/
+│   ├── command/                   # Command templates
+│   │   ├── github_init_command.md
+│   │   ├── github_work_on_command.md
+│   │   ├── github_plan_feature_command.md
+│   │   ├── github_expand_meta_command.md
+│   │   ├── github_sync_roadmap_command.md
+│   └── skill/
+│       └── github-issue-conventions/
+│           └── SKILL.md           # Universal conventions template
+└── package.json
+```
+
+---
+
+## Installation & Setup
+
+### Prerequisites
+
+- **OpenCode** (v1.0+)
+- **GitHub MCP Server** (configured in OpenCode)
+- **Node.js/Bun** (for plugin dependencies)
+
+### Installation
+
+Add the plugin to your OpenCode configuration (`~/.config/opencode/opencode.json`):
+
+```json
+{
+    "$schema": "https://opencode.ai/config.json",
+    "plugins": [
+        {
+            "name": "opencode-atlas",
+            "location": "/path/to/opencode-atlas"
+        }
+    ]
+}
+```
+
+(Or install via npm if published: `npm install -g opencode-atlas`)
+
+### First Project Setup
+
+1. **Navigate to project:** `cd /path/to/your/project`
+2. **Run initialization:** `@github_init`
+3. **Follow prompts:** The agent will analyze your project structure, create roadmaps, and generate the configuration.
+
+---
+
+## Key Technical Requirements
+
+### GitHub MCP Tools (MANDATORY)
+
+**MUST use GitHub MCP tools, NOT `gh` CLI via bash**
+
+- `github_issue_read`: Read issue content
+- `github_issue_write`: Update issue (checkboxes, body, state)
+- `github_create_issue`: Create new issue
+
+### todowrite Requirement (MANDATORY)
+
+**Every command MUST use `todowrite` tool to create execution plan BEFORE taking any actions.**
+
+### Progress Updates Format
+
+**Provide brief progress updates, NOT full explanations.**
+
+---
+
+## Issue Hierarchy Structure
+
+### Three-Level System
+
+**1. Roadmap Issues (Top Level)**
+
+- **Purpose:** Track overall component progress
+- **Labels:** `type: roadmap`, `area: [component]`
+- **Reference format:** Use ONLY issue numbers (`- [ ] #74`)
+
+**2. Meta-Issues (Middle Level)**
+
+- **Purpose:** Group related sub-issues for a system/feature
+- **Naming:** `[PREFIX]-[SYSTEM]: [System Name] Tracking`
+- **Reference format:** Use ONLY issue numbers
+
+**3. Sub-Issues (Lowest Level)**
+
+- **Purpose:** Individual implementation tasks
+- **Naming:** `[PREFIX]-[SYSTEM]-[NNN]: [Action] [Target]`
+- **Reference format:** Use ONLY issue numbers
+
+### Issue Reference Format (CRITICAL)
+
+**Always use ONLY issue numbers when referencing issues anywhere:**
+
+- **✅ CORRECT:** `- [ ] #155`
+- **❌ INCORRECT:** `- [ ] #155 API-AUTH-001: Implement Password`
+
+---
+
+## Project Configuration
+
+### .opencode/atlas-config.json
+
+Generated by `@github_init`. Controls the dynamic behavior of the plugin.
+
+```json
+{
+    "roadmaps": {
+        "backend": 1,
+        "frontend": 2
+    },
+    "components": {
+        "backend": {
+            "prefix": "API",
+            "path": "server/"
+        },
+        "frontend": {
+            "prefix": "WEB",
+            "path": "client/"
+        }
+    }
+}
+```
+
+### Placeholder System
+
+The plugin dynamically replaces these placeholders in command/skill files at runtime:
+
+**Global Replacements:**
+
+- `{{ROADMAP_CONFIG}}`: List of component roadmaps (Markdown)
+- `{{ROADMAP_LIST}}`: Formatted roadmap list for SKILL.md
+- `{{PREFIX_LIST}}`: List of component prefixes
+- `{{LABEL_RULES}}`: List of `area:` labels
+- `{{EXECUTION_FLOW}}`: Visual execution order (e.g., `Backend → Frontend`)
+- `{{COMPONENTS}}`: Comma-separated list
+- `{{COMPONENTS_LIST}}`: Bullet list of components
+- `{{COMPONENT_EXAMPLES}}`: Example args (`backend:#74`)
+- `{{MULTI_COMPONENT_EXAMPLE}}`: Full example (`backend:#X frontend:#Y`)
+
+**Dynamic Replacements (Per-Component):**
+
+- `{{ROADMAP_[COMPONENT]}}`: The roadmap issue number (e.g., `{{ROADMAP_BACKEND}}` -> `#1`)
+- `{{PREFIX_[COMPONENT]}}`: The component prefix (e.g., `{{PREFIX_BACKEND}}` -> `API`)
+
+---
+
+## Commands
+
+### 1. `@github_init`
+
+**Purpose:** Initialize project, analyze codebase, create roadmaps, generate config.
+
+- **Bootstrapping:** Scans root dir to propose components.
+- **Parallel Analysis:** Spawns background agents to write `SKILL.md` for each component.
+
+### 2. `@github_work_on [component]:#[issue]`
+
+**Purpose:** Execute work on meta-issues.
+
+- **Smart Context:** Loads _only_ the relevant `[component]-context` skill.
+- **Dependency Check:** Scans for missing cross-component dependencies.
+
+### 3. `@github_plan_feature [description]`
+
+**Purpose:** Research and create new feature with meta-issue + sub-issues.
+
+- **Architect:** Scans existing code, proposes structure, creates issues atomically.
+
+### 4. `@github_expand_meta #[issue] [description]`
+
+**Purpose:** Add new sub-issues to existing meta-issue.
+
+### 5. `@github_sync_roadmap`
+
+**Purpose:** Sync roadmap checkbox states with actual meta-issue completion.
+
+---
+
+## Plugin Architecture
+
+### src/github-workflow.ts
+
+**Responsibilities:**
+
+1. **Load Config:** Reads `.opencode/atlas-config.json`.
+2. **Dynamic Command Loading:** Scans `opencode/command/` and registers `.md` files as commands.
+3. **Placeholder Replacement:**
+    - Hooks into `tui.command.execute` to inject project-specific context into commands.
+    - Hooks into `tool.execute.after` to inject context into skills.
+
+---
+
+## Best Practices
+
+### For New Projects
+
+1. Run `@github_init` early.
+2. Define clear execution order (Backend -> Frontend).
+
+### For Daily Development
+
+1. Plan before coding (`@github_plan_feature`).
+2. Work sequentially.
+3. Check all requirements checkboxes before closing issues.
+
+---
+
+## Troubleshooting
+
+### Placeholders Not Replaced
+
+- **Symptom:** Agent sees `{{ROADMAP_CONFIG}}` literally.
+- **Fix:** Ensure `.opencode/atlas-config.json` exists and is valid JSON.
+
+### Commands Not Found
+
+- **Symptom:** `@github_init` not available.
+- **Fix:** Ensure the plugin is correctly registered in `opencode.json` and the `opencode/command` directory exists.
+
+---
+
+**Last updated:** January 2026
+**Version:** 2.1

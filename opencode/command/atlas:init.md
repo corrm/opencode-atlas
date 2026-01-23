@@ -24,14 +24,14 @@ You are initializing the Atlas workflow system for a project.
 
 ```
 Plan for /atlas:init:
-1. Check for existing setup (.opencode/project-config.json)
+1. Check for existing setup (.opencode/atlas-config.json)
 2. Analyze root directory for context
 3. Interactive Q&A session
    - Component names (user defined)
    - Component order & prefixes
    - Component paths
 4. Create roadmap issues (get low numbers)
-5. Generate .opencode/project-config.json
+5. Generate .opencode/atlas-config.json
 6. Generate component skills (Interactive)
    - Loop through components:
      - Analyze code (Delegate to Task)
@@ -44,19 +44,19 @@ Plan for /atlas:init:
 
 ## Step 1: Check Existing Setup
 
-Check if `.opencode/project-config.json` exists:
+Check if `.opencode/atlas-config.json` exists:
 
 ```bash
-!`test -f .opencode/project-config.json && echo "EXISTS" || echo "NOT_FOUND"`
+!`test -f .opencode/atlas-config.json && echo "EXISTS" || echo "NOT_FOUND"`
 ```
 
 **If EXISTS:**
 Display:
 
 ```
-⚠️  Existing Atlas Workflow Setup Detected!
+Existing Atlas Workflow Setup Detected!
 
-Found: .opencode/project-config.json
+Found: .opencode/atlas-config.json
 
 What would you like to do?
 1. Abort (keep existing setup)
@@ -71,13 +71,13 @@ Wait for user input.
 
 **If user chooses 1 (Abort):**
 
-- Display: `✅ Keeping existing setup. No changes made.`
+- Display: `Keeping existing setup. No changes made.`
 - Exit
 
 **If user chooses 2 (Backup):**
 
 - Run: `!`cp -r .opencode .opencode.backup``
-- Display: `📦 Backed up to .opencode.backup/`
+- Display: `Backed up to .opencode.backup/`
 - Continue with initialization
 
 **If user chooses 3 (Update):**
@@ -89,14 +89,14 @@ Wait for user input.
 
 **If user chooses 4 (Force):**
 
-- Display: `⚠️  WARNING: This will overwrite all customizations!`
+- Display: `WARNING: This will overwrite all customizations!`
 - Ask: `Are you sure? Type "yes" to confirm: _____`
 - If not "yes", abort
 - Continue with full initialization
 
 **If NOT_FOUND:**
 
-- Display: `✅ No existing setup found. Starting fresh initialization.`
+- Display: `No existing setup found. Starting fresh initialization.`
 - Continue with initialization
 
 ## Step 2: Directory Context
@@ -249,9 +249,7 @@ Is this correct? (yes/no/restart): _____
 
 **CRITICAL: Do this BEFORE creating any files!**
 
-**Load Skill First:**
-To ensure correct issue formatting, load the conventions skill:
-`Load skill @opencode/skill/github-issue-conventions/SKILL.md`
+**Action:** Load skill `@opencode/skill/github-issue-conventions/SKILL.md` to ensure correct issue naming and structure.
 
 For EACH component (in order):
 
@@ -291,14 +289,14 @@ roadmaps[component] = issue_number
 1. **Display progress:**
 
 ```
-✅ Created roadmap for [component]: #[issue_number]
+Created roadmap for [component]: #[issue_number]
 ```
 
 **Important:** Create roadmaps sequentially to get low, consecutive issue numbers.
 
 ## Step 5: Generate project-config.json
 
-Create `.opencode/project-config.json`:
+Create `.opencode/atlas-config.json`:
 
 ```json
 {
@@ -329,10 +327,10 @@ Use the actual values from Q&A and created roadmap issue numbers. Include the `p
 **Create the file:**
 
 ```
-Use write tool to create .opencode/project-config.json
+Use write tool to create .opencode/atlas-config.json
 ```
 
-Display: `✅ Created .opencode/project-config.json`
+Display: `Created .opencode/atlas-config.json`
 
 ## Step 6: Generate Component Skills (Interactive)
 
@@ -356,8 +354,21 @@ For EACH component with a valid path:
         DO NOT write any files. Just return the findings.
         ```
 
-2. **Verify (Interactive Loop):**
-   Parse the findings. For each section, present a **brief summary** (1-2 lines) and ask for confirmation using the `question` tool.
+2. **Verify (Interactive - Multi-Question):**
+   Parse the findings and ask for confirmation using the `question` tool.
+
+    **IMPORTANT**: The `question` tool supports asking **multiple questions simultaneously** by passing an array of question objects. Use this capability to ask ALL verification questions for the current component at once, rather than waiting for each answer sequentially.
+
+    **Preferred Approach (Multi-Question):**
+    Call `question` tool with all three verification questions:
+    - Question 1: Tech Stack verification
+    - Question 2: Architecture & Structure verification
+    - Question 3: Coding Patterns verification
+
+    This allows the user to review and answer all questions about the component in one interaction.
+
+    **Fallback (One-by-One):**
+    If the multi-question approach fails or encounters errors, fall back to asking questions sequentially:
 
     **A. Tech Stack:**
 
@@ -423,7 +434,7 @@ For EACH component with a valid path:
     ```
 
     Use `write` tool to create `.opencode/skill/${component}-context/SKILL.md`.
-    Display: `✅ Generated skill for [component]`
+    Display: `Generated skill for [component]`
 
 **For components WITHOUT a path (new/empty):**
 
@@ -435,18 +446,18 @@ For EACH component with a valid path:
 Display:
 
 ```
-✨ Atlas Workflow Initialization Complete!
+Atlas Workflow Initialization Complete!
 
 Created:
-📋 Roadmap Issues:
+Roadmap Issues:
    - [component1]: #[N]
    - [component2]: #[N]
    - [component3]: #[N]
 
-📄 Configuration:
-   - .opencode/project-config.json
+Configuration:
+   - .opencode/atlas-config.json
 
-🎓 Skills:
+Skills:
    - Generated skills for: [list of analyzed components]
    - Templates created for: [list of empty components]
 
@@ -455,32 +466,10 @@ Next Steps:
 2. Start planning features:
    /atlas:plan-feature [describe your first feature]
 
-🎉 You're ready to start organized development!
+You're ready to start organized development!
 ```
 
 ## Error Handling
-
-### Missing Global Setup
-
-If global commands/skills don't exist:
-
-Display:
-
-```
-❌ Error: Global Atlas workflow setup not found!
-
-Missing files in ~/.config/opencode/:
-- command/atlas-work-on.md
-- command/atlas-plan-feature.md
-- command/atlas-expand-meta.md
-- command/atlas-sync-roadmap.md
-- skill/github-issue-conventions/SKILL.md
-- plugin/atlas-workflow.ts (or in npm plugins)
-
-Please install the global setup first.
-```
-
-Stop execution.
 
 ### GitHub API Errors
 
@@ -489,7 +478,7 @@ If roadmap creation fails:
 Display:
 
 ```
-❌ Error creating roadmap issue for [component]
+Error creating roadmap issue for [component]
 
 Error: [error message]
 
@@ -510,7 +499,7 @@ If component names conflict with reserved words or patterns:
 Display:
 
 ```
-⚠️  Warning: Component name "[name]" may cause issues
+Warning: Component name "[name]" may cause issues
 
 Reserved/problematic names:
 - "type", "status", "issue", "pr", "commit"
@@ -528,13 +517,13 @@ Your choice (1-2): _____
 
 Throughout initialization, show:
 
-- `📋 Checking existing setup...`
-- `🔍 Analyzing directory structure...`
-- `❓ Starting Q&A session...`
-- `✨ Creating roadmap issues...`
-- `📝 Generating configuration...`
-- `🧠 Analyzing [component]...`
-- `✅ Initialization complete!`
+- `Checking existing setup...`
+- `Analyzing directory structure...`
+- `Starting Q&A session...`
+- `Creating roadmap issues...`
+- `Generating configuration...`
+- `Analyzing [component]...`
+- `Initialization complete!`
 
 Keep updates brief but informative.
 
@@ -544,5 +533,4 @@ Keep updates brief but informative.
 - Can be re-run to update (with backup)
 - Creates minimal boilerplate - user customizes skills
 - Roadmap issues created early to get low issue numbers
-- All global files should already exist in ~/.config/opencode/
 - Plugin validates config on every command execution

@@ -9,7 +9,7 @@ You are synchronizing the project's documentation (Skills) with the actual codeb
 1. **USE `todowrite` tool FIRST** - Create a detailed plan.
 2. **USE `task` tool** - Delegate analysis to background agents.
 3. **INTERACTIVE PROMPTS MUST USE `question` TOOL** - It is FORBIDDEN to use `echo` or print text to ask for user input.
-4. **Load skill @opencode/skill/github-issue-conventions/SKILL.md** - Load conventions skill before starting analysis.
+4. **LOAD SKILL** - Load `@opencode/skill/github-issue-conventions/SKILL.md` to ensure consistency.
 
 ## Command Arguments
 
@@ -22,8 +22,8 @@ The user may provide a list of components to sync: `$ARGUMENTS`
 **Before doing anything else**, use `todowrite` to create a detailed plan:
 
 ```
-Plan for /atlas:component-sync:
-1. Load project configuration (.opencode/project-config.json)
+Plan for /atlas:sync-component:
+1. Load project configuration (.opencode/atlas-config.json)
 2. Parse arguments to determine target components
 3. [If no arguments] Interactive component selection:
    - Option 1: Sync All
@@ -42,7 +42,7 @@ Plan for /atlas:component-sync:
 
 ### Step 1: Load Configuration
 
-Read `.opencode/project-config.json` to get:
+Read `.opencode/atlas-config.json` to get:
 
 - `components` (list of valid component names)
 - `paths` (mapping of component names to source paths)
@@ -53,7 +53,7 @@ Read `.opencode/project-config.json` to get:
 
 - Split `$ARGUMENTS` by comma or space.
 - Validate each item against the `components` list from config.
-- If any are invalid, error out: `❌ Error: Invalid component '[name]'. Valid components are: [list]`
+- If any are invalid, error out: `Error: Invalid component '[name]'. Valid components are: [list]`
 
 **Case B: No arguments provided**
 **Action:** Call `question` tool.
@@ -81,7 +81,7 @@ Start validation loop:
    **Message:** `Enter components to sync (comma-separated):`
 2. Parse input.
 3. Validate against config.
-4. If invalid: Show error `❌ Invalid component(s): [list]. Try again.` and repeat step 1.
+4. If invalid: Show error `Invalid component(s): [list]. Try again.` and repeat step 1.
 5. If valid: Proceed.
 
 ### Step 3: Generate Component Skills (Interactive)
@@ -110,8 +110,21 @@ For EACH target component:
         DO NOT write any files. Just return the findings.
         ```
 
-3.  **Verify (Interactive Loop):**
-    Parse the findings. For each section, present a **brief summary** (1-2 lines) and ask for confirmation using the `question` tool.
+3.  **Verify (Interactive - Multi-Question):**
+    Parse the findings and ask for confirmation using the `question` tool.
+
+    **IMPORTANT**: The `question` tool supports asking **multiple questions simultaneously** by passing an array of question objects. Use this capability to ask ALL verification questions for the current component at once, rather than waiting for each answer sequentially.
+
+    **Preferred Approach (Multi-Question):**
+    Call `question` tool with all three verification questions:
+    - Question 1: Tech Stack verification
+    - Question 2: Architecture & Structure verification
+    - Question 3: Coding Patterns verification
+
+    This allows the user to review and answer all questions about the component in one interaction.
+
+    **Fallback (One-by-One):**
+    If the multi-question approach fails or encounters errors, fall back to asking questions sequentially:
 
     **A. Tech Stack:**
 
@@ -177,14 +190,14 @@ For EACH target component:
     ```
 
     Use `write` tool to create/update `.opencode/skill/${component}-context/SKILL.md`.
-    Display: `✅ Updated skill for [component]`
+    Display: `Updated skill for [component]`
 
 ### Step 4: Completion Summary
 
 Display:
 
 ```
-✨ Component Sync Complete!
+Component Sync Complete!
 
 Updated skills for:
 [List of processed components]
@@ -198,3 +211,4 @@ Next Steps:
 - Ensure `project-config.json` is loaded first.
 - If config is missing, abort with error.
 - Paths are critical for accurate analysis.
+  <!-- ATLAS_PLUGIN_SIG -->
