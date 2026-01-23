@@ -151,6 +151,7 @@ export const AtlasPlugin: Plugin = async ({ directory, worktree, client }) => {
                 });
             }
         },
+
         "config": async (input) => {
             return;
 
@@ -189,36 +190,34 @@ export const AtlasPlugin: Plugin = async ({ directory, worktree, client }) => {
             }
         },
 
-        "experimental.chat.messages.transform": async (input, output) => {
-            for (const message of output.messages) {
-                for (const part of message.parts) {
-                    if (part.type !== "text") {
-                        continue;
-                    }
+        "chat.message": async (input, output) => {
+            for (const part of output.parts) {
+                if (part.type !== "text") {
+                    continue;
+                }
 
-                    if (part.text.includes("<!-- ATLAS_PLUGIN_SIG -->")) {
-                        if (!config) {
-                            await client.app.log({
-                                body: {
-                                    service: "atlas",
-                                    level: "error",
-                                    message: "atlas config(project-config.json) are not loaded.",
-                                },
-                            });
-                            return;
-                        }
-
+                if (part.text.includes("<!-- ATLAS_PLUGIN_SIG -->")) {
+                    if (!config) {
                         await client.app.log({
                             body: {
                                 service: "atlas",
-                                level: "info",
-                                message: "Processing Atlas command signature",
+                                level: "error",
+                                message: "atlas config(project-config.json) are not loaded.",
                             },
                         });
-
-                        part.text = part.text.replace("<!-- ATLAS_PLUGIN_SIG -->", "");
-                        part.text = replacePlaceholders(config, part.text);
+                        return;
                     }
+
+                    await client.app.log({
+                        body: {
+                            service: "atlas",
+                            level: "info",
+                            message: "Processing Atlas command signature",
+                        },
+                    });
+
+                    part.text = part.text.replace("<!-- ATLAS_PLUGIN_SIG -->", "");
+                    part.text = replacePlaceholders(config, part.text);
                 }
             }
         },
